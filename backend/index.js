@@ -4,10 +4,12 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const bodyParser = require("body-parser");
+const jwt = require("jsonwebtoken");
 
-const {HoldingModel} = require("./model/HoldingModel");
-const {PositionsModel} = require("./model/PositionsModel");
-const {OrdersModel} = require("./model/OrdersModel");
+const { HoldingModel } = require("./model/HoldingModel");
+const { PositionsModel } = require("./model/PositionsModel");
+const { OrdersModel } = require("./model/OrdersModel");
+const { UserModel } = require("./model/UserModel");
 
 const PORT = process.env.PORT || 3002;
 const DB = process.env.MONGO_URL;
@@ -58,48 +60,58 @@ app.get("/", (req, res) => {
 //       isLoss: item.isLoss,
 //     });
 
-    
 //       console.log("New position added:");
-    
+
 //   });
 // });
 
-app.get("/allHoldings",async (req, res) => {
+app.get("/allHoldings", async (req, res) => {
   let allHoldings = await HoldingModel.find({});
   res.json(allHoldings);
 });
 
-app.get("/allPositions",async (req, res) => {
+app.get("/allPositions", async (req, res) => {
   let allPositions = await PositionsModel.find({});
   res.json(allPositions);
 });
 
-app.post("/newOrder",async (req, res) => {
+app.post("/newUser", (req, res) => {
+  console.log(req.body);
+  try {
+    let newUser = new UserModel({
+      email: req.body.email,
+      password: req.body.password,
+    });
+  } catch (e) {
+    console.log(e);
+  }
+});
+
+app.post("/login", async (req, res) => {
+  const user = await UserModel.findOne({
+    email: req.body.email,
+    password: req.body.password,
+  });
+  if (user) {
+    const token = jwt.sign({ user_id: user._id, email: user.email }, "secret");
+    res.send("User logged in");
+  } else {
+    res.send("User not logged in");
+  }
+});
+
+app.post("/newOrder", async (req, res) => {
   let newOrder = new OrdersModel({
     name: req.body.name,
     qty: req.body.qty,
     price: req.body.price,
-    mode: req.body.mode
+    mode: req.body.mode,
   });
 
-  newOrder.save()
-  
+  newOrder.save();
+
   res.send("Order saved");
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 mongoose
   .connect(DB)

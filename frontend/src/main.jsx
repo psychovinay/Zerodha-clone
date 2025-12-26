@@ -11,6 +11,7 @@ import Supportpage from './landing_page/support/SuppoortPage'
 import Navbar from './landing_page/Navbar'
 import Footer from './landing_page/Footer'
 import NotFound from './landing_page/NotFound'
+import Login from './components/Signup/Login'
 
 
 createRoot(document.getElementById('root')).render(
@@ -19,6 +20,7 @@ createRoot(document.getElementById('root')).render(
   <Routes>
     <Route path="/" element={<HomePage />} />
     <Route path="/signup" element={<Signup/>} />
+    <Route path="/login" element={<Login/>} />
     <Route path="/about" element={<Aboutpage />} />
     <Route path="/products" element={<Productpage />} />
     <Route path="/pricing" element={<Pricingpage />} />
